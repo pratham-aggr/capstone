@@ -21,3 +21,9 @@ refusal-steering/data_raw/
 *.log.bak
 nohup.out
 .DS_Store
+
+# Paper sources and built figures (the write-up lives in Overleaf).
+# make_figures.py stays tracked; regenerate figures/ with it.
+report.tex
+references.bib
+figures/
