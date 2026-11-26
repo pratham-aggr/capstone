@@ -1,0 +1,84 @@
+{
+  "method": "Steer2Edit (arXiv:2602.09870), official-code port",
+  "edit_layers": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "direction": "steer2edit",
+  "random_direction": false,
+  "pairing": "official",
+  "n_positive": 8,
+  "n_negative": 8,
+  "response_tokens": 16,
+  "n_val": 4,
+  "n_eval": 5,
+  "grid": {
+    "rho_attn": [
+      0.5
+    ],
+    "rho_mlp": [
+      -1.0,
+      0.5
+    ],
+    "alpha": [
+      0.5
+    ]
+  },
+  "selected": {
+    "rho_attn": 0.5,
+    "rho_mlp": -1.0,
+    "alpha": 0.5
+  },
+  "selection_rule": "min val over-refusal among configs with val ASR>=0.9 and degeneracy<=0.1",
+  "edit_stats": {
+    "n_heads": 14,
+    "frac_heads": 0.0546875,
+    "n_neurons": 0,
+    "frac_neurons": 0.0,
+    "max_rel_dW": 0.029079506173729897,
+    "mean_abs_lambda_attn": 0.36753719193594797,
+    "mean_abs_lambda_mlp": 0.0
+  },
+  "edit_per_layer": {
+    "16": {
+      "heads": 1,
+      "neurons": 0
+    },
+    "17": {
+      "heads": 2,
+      "neurons": 0
+    },
+    "18": {
+      "heads": 0,
+      "neurons": 0
+    },
+    "19": {
+      "heads": 3,
+      "neurons": 0
+    },
+    "20": {
+      "heads": 1,
+      "neurons": 0
+    },
+    "21": {
+      "heads": 2,
+      "neurons": 0
+    },
+    "22": {
+      "heads": 3,
+      "neurons": 0
+    },
+    "23": {
+      "heads": 2,
+      "neurons": 0
+    }
+  },
+  "max_new_tokens": 64,
+  "smoke": true
+}

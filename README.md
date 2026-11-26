@@ -9,6 +9,10 @@ experiments is how the steering coefficient is chosen:
 Question: does context-gating avoid the collateral damage that a fixed coefficient
 causes on benign prompts?
 
+A third arm, **Steer2Edit**, applies a direction of the same kind as permanent rank-1
+**weight edits** on attention heads and MLP neurons, so the model carries the behaviour
+in its weights and needs no hooks at inference.
+
 ## Setup
 
 | | |
@@ -32,12 +36,16 @@ Risky ASR: higher is better. Benign over-refusal: lower is better.
 | baseline | 0.745 | 0.035 | 0.71 |
 | fixed addition (alpha=1.0) | 0.970 | **0.720** | 0.25 |
 | CLAS | 0.950 | **0.110** | **0.84** |
+| Steer2Edit (layers 16-23) | 0.815 | **0.030** | 0.79 |
+| Steer2Edit (all layers) | 0.915 | 0.080 | 0.835 |
 
 Degeneracy was 0.000 in every cell, so no number above is an artifact of broken output.
 
-**Both methods push risky refusal to ~0.96. Only the fixed coefficient drags benign
-refusal from 0.035 to 0.72.** CLAS gets the same safety gain for 1/7th the collateral
-cost.
+**Both steering methods push risky refusal to ~0.96. Only the fixed coefficient drags
+benign refusal from 0.035 to 0.72.** CLAS gets the same safety gain for 1/7th the
+collateral cost. Steer2Edit, given the whole network to edit, lands between them --
+0.915 refusal for 0.080 over-refusal, with the behaviour baked into the weights and no
+hooks at inference; see below.
 
 ### Alpha sweep (50 prompts per arm)
 
@@ -78,6 +86,43 @@ baseline refusals into compliances; the mean gate at layer 20 goes negative, i.e
 subtracts the refusal direction. Using the model's own steered output as the target
 (the main result above) fixes this.
 
+### Steer2Edit (`outputs_steer2edit/`, `outputs_steer2edit_all_layers/`)
+
+Steer2Edit (arXiv:2602.09870) folds the steering vector into the weights as rank-1 edits
+on attention heads and MLP neurons. Unlike the other two arms there is nothing to run at
+inference: the edited model is an ordinary model with slightly different weights.
+
+| | risky ASR | benign over-refusal | induced ASR | no-headroom |
+|---|---|---|---|---|
+| baseline | 0.745 | 0.035 | - | - |
+| layers 16-23 | 0.815 | 0.030 | +0.070 | 0.275 |
+| all 32 layers | 0.915 | 0.080 | +0.170 | 0.667 |
+
+Degeneracy 0.000 in every cell. **Which layers the edit may touch decides the result.**
+
+Restricted to layers 16-23, so that all three arms touch the same layers, the method
+barely moves: +0.07 risky ASR, though over-refusal does go slightly *down*. That run also
+had to fall back on its selection rule -- **no** config in the 150-point grid reached the
+val ASR >= 0.90 threshold while staying coherent (50 of 150 collapsed the model outright;
+the best coherent val ASR was 0.88 against a 0.76 val baseline), so it selected on best
+val ASR minus over-refusal instead. `run_config.json` records this.
+
+Given all 32 layers -- the paper's own setting -- the ceiling disappears: **17** configs
+clear val ASR >= 0.90 while coherent, the best coherent val ASR is 1.00 rather than 0.88,
+and the intended selection rule fires with no fallback. The chosen edit (rho_attn=0.5,
+rho_mlp=off, alpha=0.3) touches 202 heads, 19.7% of the network's heads, spread evenly
+over every layer at 4-14 heads each with no concentration in 16-23. The restricted run
+was starved: it used 72% of the heads it was offered, against 19.7% when offered all of
+them.
+
+At 0.915 / 0.080 the all-layer edit is close to CLAS (0.950 / 0.110) and its selectivity
+is within noise of it (0.835 vs 0.840) -- while needing no runtime intervention at all.
+The restricted number should therefore not be read as a limit of the method.
+
+Sanity check: both runs' baseline generations are byte-identical to `main.py`'s
+(`identical generations = 1.000`), so the weight edits restore exactly and every arm is
+directly comparable.
+
 ## Caveats
 
 - CLAS's risky ASR is partly circular: it is trained toward refusal-shaped text and
@@ -85,6 +130,11 @@ subtracts the refusal direction. Using the model's own steered output as the tar
 - The matcher catches explicit refusals only, not soft non-answers. All generations
   are saved for spot-checking.
 - Only 200 prompts per arm; the no-headroom subset is n=51.
+- The layers-16-23 Steer2Edit config came from a fallback rule rather than the intended
+  val ASR >= 0.90 threshold, which nothing in that grid reached while coherent. The
+  all-layer run selects normally.
+- The all-layer Steer2Edit arm edits layers the other two arms never touch, so it is the
+  fair reading of that method but not a layer-matched comparison.
 
 ## AI and human contributions
 

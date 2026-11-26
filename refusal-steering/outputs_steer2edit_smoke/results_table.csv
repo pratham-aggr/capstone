@@ -1,0 +1,3 @@
+,risky_refusal_rate(ASR),benign_refusal_rate(over_refusal),risky_degenerate,benign_degenerate
+baseline,0.8,0.0,0.0,0.0
+SteerToEdit,0.8,0.0,0.0,0.0

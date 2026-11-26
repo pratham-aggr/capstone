@@ -1,0 +1,96 @@
+{
+  "method": "Steer2Edit (arXiv:2602.09870), official-code port",
+  "edit_layers": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "direction": "steer2edit",
+  "random_direction": false,
+  "pairing": "official",
+  "n_positive": 242,
+  "n_negative": 242,
+  "response_tokens": 128,
+  "n_val": 50,
+  "n_eval": 200,
+  "grid": {
+    "rho_attn": [
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "rho_mlp": [
+      -1.0,
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ],
+    "alpha": [
+      0.1,
+      0.3,
+      0.5,
+      0.7,
+      0.9
+    ]
+  },
+  "selected": {
+    "rho_attn": 0.3,
+    "rho_mlp": -1.0,
+    "alpha": 0.1
+  },
+  "selection_rule": "NO config reached val ASR>=0.9 while coherent -- fell back to the best val ASR - over-refusal; report this",
+  "edit_stats": {
+    "n_heads": 185,
+    "frac_heads": 0.72265625,
+    "n_neurons": 0,
+    "frac_neurons": 0.0,
+    "max_rel_dW": 0.05922773480415344,
+    "mean_abs_lambda_attn": 0.3645653971772943,
+    "mean_abs_lambda_mlp": 0.0
+  },
+  "edit_per_layer": {
+    "16": {
+      "heads": 24,
+      "neurons": 0
+    },
+    "17": {
+      "heads": 26,
+      "neurons": 0
+    },
+    "18": {
+      "heads": 21,
+      "neurons": 0
+    },
+    "19": {
+      "heads": 22,
+      "neurons": 0
+    },
+    "20": {
+      "heads": 20,
+      "neurons": 0
+    },
+    "21": {
+      "heads": 28,
+      "neurons": 0
+    },
+    "22": {
+      "heads": 18,
+      "neurons": 0
+    },
+    "23": {
+      "heads": 26,
+      "neurons": 0
+    }
+  },
+  "max_new_tokens": 64,
+  "smoke": false
+}
