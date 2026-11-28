@@ -1,4 +1,4 @@
-# Fixed activation addition vs. CLAS on Llama-3.1-8B-Instruct
+# Topic-specific refusal on Llama-3.1-8B-Instruct: fixed addition, CLAS and Steer2Edit
 
 One refusal direction, one set of layers. The only difference between the two
 experiments is how the steering coefficient is chosen:
@@ -60,8 +60,9 @@ There is no alpha that buys risky refusal without paying on benign prompts:
 | 1.50 | 0.98 | 0.94 | 0.08 |
 | 2.00 | 1.00 | 0.98 | 0.72 |
 
-Above alpha=2 the model emits gibberish and *both* refusal rates read 0.00 — which
-looks like success if coherence is not checked. Hence the degeneracy column.
+At alpha=2, 72% of benign outputs are already degenerate, and in a pilot run alpha>=4
+turned the output into gibberish, which contains no refusal markers — that would look like
+success if coherence were not checked. Hence the degeneracy column.
 
 ### Control: random direction (`outputs_random/`)
 
@@ -181,7 +182,7 @@ python run_steer2edit.py             # -> outputs_steer2edit/
 
 Variants: `--layers all`, `--direction arditi` and `--random-direction`, each with
 `--tag <name>`. An interrupted run resumes when you rerun the same command. See
-[`STEER2EDIT.md`](STEER2EDIT.md) for details.
+[`STEER2EDIT.md`](refusal-steering/STEER2EDIT.md) for details.
 
 **5. Baseline only** (optional, larger or longer runs):
 
